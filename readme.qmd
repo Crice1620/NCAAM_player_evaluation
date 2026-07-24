@@ -1,5 +1,530 @@
 ---
-title: "Untitled"
+title: "College Basketball Player Valuation Model"
 format: gfm
 ---
 
+First we need to import our packages.
+```{python}
+import requests
+import re
+import json
+import time
+import os
+import pickle
+import csv
+from datetime import date, timedelta
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from collections import Counter
+import numpy as np
+from scipy import sparse
+from sklearn.linear_model import RidgeCV
+```
+
+Next we need to define our functions that we are going to use to get our model evaluations.
+```{python}
+HEADERS = {"User-Agent": "Mozilla/5.0"}
+NON_D1_PLACEHOLDER = "NON_D1_OPP"
+
+STINTS_CACHE = "season_stints.pkl"
+GAME_LOG_CACHE = "game_processing_log.json"
+NAMES_CACHE = "player_names.json"
+TEAMS_CACHE = "player_teams.json"
+GAME_IDS_FILE = "game_ids_2025_26.csv"
+SEASON_START = date(2025, 11, 3)
+SEASON_END = date(2026, 4, 7)
+
+
+def fetch_espn_json(url):
+    resp = requests.get(url, headers=HEADERS, timeout=15)
+    match = re.search(r"window\['__espnfitt__'\]\s*=\s*({.*?});\s*</script>", resp.text)
+    if not match:
+        return None
+    return json.loads(match.group(1))
+
+
+def get_game_ids_for_date(date_str):
+    url = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard"
+    params = {"dates": date_str, "groups": "50", "limit": 999}
+    try:
+        resp = requests.get(url, params=params, headers=HEADERS, timeout=15)
+        data = resp.json()
+        return [event["id"] for event in data.get("events", [])]
+    except Exception as e:
+        print(f"  [warn] failed to fetch scoreboard for {date_str}: {e}")
+        return []
+
+
+def get_d1_team_ids():
+    MANUAL_D1_OVERRIDES = {"88", "2815", "2511"}
+    standings_url = "https://www.espn.com/mens-college-basketball/standings"
+    data = fetch_espn_json(standings_url)
+    if data is None:
+        raise RuntimeError("Failed to fetch/parse ESPN standings page")
+
+    conferences = data["page"]["content"]["standings"]["groups"]["groups"]
+    ids = set()
+    for conf in conferences:
+        for entry in conf.get("standings", []):
+            team_id = entry.get("team", {}).get("id")
+            if team_id:
+                ids.add(team_id)
+
+    before = len(ids)
+    ids |= MANUAL_D1_OVERRIDES
+    print(f"Found {before} D1 teams from standings, +{len(MANUAL_D1_OVERRIDES)} "
+          f"manual overrides = {len(ids)} total.")
+    return ids
+
+
+def get_boxscore_data(game_id):
+    url = f"https://www.espn.com/mens-college-basketball/boxscore/_/gameId/{game_id}"
+    return fetch_espn_json(url)
+
+
+def get_pbp_data(game_id):
+    url = f"https://www.espn.com/mens-college-basketball/playbyplay/_/gameId/{game_id}"
+    return fetch_espn_json(url)
+
+
+def get_starters_and_teams(game_id):
+    data = get_boxscore_data(game_id)
+    if data is None:
+        return None
+    bxscr = data["page"]["content"]["gamepackage"].get("bxscr")
+    if not bxscr:
+        return None
+
+    result = {}
+    names = {}
+    teams = {}  # player_id -> team display name
+    for team in bxscr:
+        side = "home" if team["tm"]["hm"] else "away"
+        team_id = team["tm"]["id"]
+        team_name = team["tm"]["dspNm"]
+        starter_group = team["stats"][0]
+        starter_ids = [a["athlt"]["id"] for a in starter_group.get("athlts", [])]
+        result[side] = {"team_id": team_id, "starters": starter_ids, "team_name": team_name}
+
+        for group in team["stats"]:
+            for a in group.get("athlts", []):
+                athlt = a.get("athlt", {})
+                pid = athlt.get("id")
+                name = athlt.get("dspNm")
+                if pid and name:
+                    names[pid] = name
+                    teams[pid] = team_name
+
+    result["_names"] = names
+    result["_teams"] = teams
+    return result
+
+
+def build_lineups(game_id, d1_team_ids):
+    box_info = get_starters_and_teams(game_id)
+    if box_info is None or "home" not in box_info or "away" not in box_info:
+        return None, {}, {}
+    if len(box_info["home"]["starters"]) != 5 or len(box_info["away"]["starters"]) != 5:
+        return None, {}, {}
+
+    names = dict(box_info.get("_names", {}))
+    teams = dict(box_info.get("_teams", {}))
+
+    pbp_data = get_pbp_data(game_id)
+    if pbp_data is None:
+        return None, names, teams
+    plays = pbp_data["page"]["content"]["gamepackage"].get("pbp", {}).get("plays", [])
+    if not plays:
+        return None, names, teams
+
+    n_subs = sum(1 for p in plays if p.get("type", {}).get("txt") == "Substitution")
+    if n_subs == 0:
+        return None, names, teams
+
+    is_d1 = {
+        "home": box_info["home"]["team_id"] in d1_team_ids,
+        "away": box_info["away"]["team_id"] in d1_team_ids,
+    }
+
+    def maybe_placeholder(side, player_id):
+        return player_id if is_d1[side] else NON_D1_PLACEHOLDER
+
+    lineup = {}
+    for side in ("home", "away"):
+        starters = box_info[side]["starters"]
+        lineup[side] = set(starters) if is_d1[side] else {NON_D1_PLACEHOLDER}
+
+    tagged = []
+    for p in plays:
+        if p.get("type", {}).get("txt") == "Substitution":
+            side = p.get("homeAway")
+            athlete = p.get("athlete", {})
+            player_id = athlete.get("id")
+            if player_id and athlete.get("name"):
+                names.setdefault(player_id, athlete["name"])
+                if side in ("home", "away"):
+                    teams.setdefault(player_id, box_info[side]["team_name"])
+            if side in ("home", "away") and player_id:
+                pid = maybe_placeholder(side, player_id)
+                if pid == NON_D1_PLACEHOLDER:
+                    pass
+                elif "subbing in" in p.get("text", ""):
+                    lineup[side].add(pid)
+                elif "subbing out" in p.get("text", ""):
+                    lineup[side].discard(pid)
+
+        tagged.append({
+            **p,
+            "home_lineup": set(lineup["home"]),
+            "away_lineup": set(lineup["away"]),
+            "home_team_id": box_info["home"]["team_id"],
+            "away_team_id": box_info["away"]["team_id"],
+            "home_is_d1": is_d1["home"],
+            "away_is_d1": is_d1["away"],
+        })
+
+    return tagged, names, teams
+
+
+def expected_size(side_is_d1):
+    return 5 if side_is_d1 else 1
+
+
+def patch_lineups(tagged):
+    last_good = {"home": None, "away": None}
+    n_bad = 0
+    for row in tagged:
+        for side in ("home", "away"):
+            exp = expected_size(row[f"{side}_is_d1"])
+            if len(row[f"{side}_lineup"]) == exp:
+                last_good[side] = row[f"{side}_lineup"]
+            else:
+                n_bad += 1
+                if last_good[side] is not None:
+                    row[f"{side}_lineup"] = last_good[side]
+    start_idx = 0
+    for i, row in enumerate(tagged):
+        h_ok = len(row["home_lineup"]) == expected_size(row["home_is_d1"])
+        a_ok = len(row["away_lineup"]) == expected_size(row["away_is_d1"])
+        if h_ok and a_ok:
+            start_idx = i
+            break
+    return tagged[start_idx:], n_bad
+
+
+POSSESSION_END_TYPES = {
+    "JumpShot", "LayUpShot", "DunkShot", "MadeFreeThrow",
+    "Lost Ball Turnover", "Bad Pass Turnover", "Traveling Turnover",
+    "Offensive Foul Turnover", "Defensive Rebound",
+}
+
+
+def build_stints(tagged, game_id):
+    stints = []
+    if not tagged:
+        return stints
+
+    def lineup_key(row):
+        return (tuple(sorted(row["home_lineup"])), tuple(sorted(row["away_lineup"])))
+
+    current_key = lineup_key(tagged[0])
+    start_i = 0
+    home_start_score = tagged[0].get("hmScr", 0) or 0
+    away_start_score = tagged[0].get("awScr", 0) or 0
+    n_poss_events = 0
+
+    def flush(end_i):
+        row0 = tagged[start_i]
+        home_pts = (tagged[end_i].get("hmScr", 0) or 0) - home_start_score
+        away_pts = (tagged[end_i].get("awScr", 0) or 0) - away_start_score
+        if n_poss_events > 0:
+            poss_est = max(n_poss_events / 2, 0.5)
+            stints.append({
+                "game_id": game_id,
+                "home_lineup": frozenset(row0["home_lineup"]),
+                "away_lineup": frozenset(row0["away_lineup"]),
+                "home_pts": home_pts,
+                "away_pts": away_pts,
+                "poss_est": poss_est,
+                "margin_per100": 100 * (home_pts - away_pts) / poss_est,
+            })
+
+    for i, row in enumerate(tagged):
+        key = lineup_key(row)
+        if key != current_key:
+            flush(i - 1)
+            start_i = i
+            current_key = key
+            home_start_score = row.get("hmScr", 0) or 0
+            away_start_score = row.get("awScr", 0) or 0
+            n_poss_events = 0
+        if row.get("type", {}).get("txt") in POSSESSION_END_TYPES:
+            n_poss_events += 1
+
+    flush(len(tagged) - 1)
+    return stints
+
+
+def process_game(game_id, d1_team_ids):
+    try:
+        tagged, names, teams = build_lineups(game_id, d1_team_ids)
+        if tagged is None:
+            return game_id, "no_subs_or_no_starters", [], names, teams, []
+        patched, n_bad = patch_lineups(tagged)
+        if not patched:
+            return game_id, "unrecoverable", [], names, teams, []
+        stints = build_stints(patched, game_id)
+
+        non_d1_teams_seen = []
+        if tagged:
+            row0 = tagged[0]
+            if not row0["home_is_d1"]:
+                non_d1_teams_seen.append(row0["home_team_id"])
+            if not row0["away_is_d1"]:
+                non_d1_teams_seen.append(row0["away_team_id"])
+
+        return game_id, f"ok(n_bad={n_bad})", stints, names, teams, non_d1_teams_seen
+    except Exception as e:
+        return game_id, f"error: {e}", [], {}, {}, []
+
+
+def process_season(game_ids, max_workers=5, non_d1_warn_threshold=2):
+    d1_team_ids = get_d1_team_ids()
+
+    all_stints = []
+    log = {}
+    player_names = {}
+    player_teams = {}
+    non_d1_team_counts = Counter()
+    if os.path.exists(GAME_LOG_CACHE):
+        with open(GAME_LOG_CACHE, "r") as f:
+            log = json.load(f)
+    if os.path.exists(STINTS_CACHE):
+        with open(STINTS_CACHE, "rb") as f:
+            all_stints = pickle.load(f)
+    if os.path.exists(NAMES_CACHE):
+        with open(NAMES_CACHE, "r") as f:
+            player_names = json.load(f)
+    if os.path.exists(TEAMS_CACHE):
+        with open(TEAMS_CACHE, "r") as f:
+            player_teams = json.load(f)
+
+    remaining = [gid for gid in game_ids if gid not in log]
+    print(f"{len(log)} games already processed, {len(remaining)} remaining.")
+
+    processed_since_save = 0
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(process_game, gid, d1_team_ids): gid for gid in remaining}
+        for future in as_completed(futures):
+            gid = futures[future]
+            _, status, stints, names, teams, non_d1_seen = future.result()
+            log[gid] = status
+            all_stints.extend(stints)
+            player_names.update(names)
+            player_teams.update(teams)
+            non_d1_team_counts.update(non_d1_seen)
+            processed_since_save += 1
+
+            if processed_since_save % 50 == 0:
+                with open(GAME_LOG_CACHE, "w") as f:
+                    json.dump(log, f)
+                with open(STINTS_CACHE, "wb") as f:
+                    pickle.dump(all_stints, f)
+                with open(NAMES_CACHE, "w") as f:
+                    json.dump(player_names, f)
+                with open(TEAMS_CACHE, "w") as f:
+                    json.dump(player_teams, f)
+                print(f"  checkpointed at {processed_since_save} new games "
+                      f"({len(log)} total, {len(all_stints)} stints so far)")
+
+    with open(GAME_LOG_CACHE, "w") as f:
+        json.dump(log, f)
+    with open(STINTS_CACHE, "wb") as f:
+        pickle.dump(all_stints, f)
+    with open(NAMES_CACHE, "w") as f:
+        json.dump(player_names, f)
+    with open(TEAMS_CACHE, "w") as f:
+        json.dump(player_teams, f)
+
+    status_counts = Counter(s.split("(")[0] for s in log.values())
+    print("\n=== GAME PROCESSING SUMMARY ===")
+    for status, n in status_counts.items():
+        print(f"{status}: {n}")
+    print(f"total stints collected: {len(all_stints)}")
+
+    suspects = [(tid, n) for tid, n in non_d1_team_counts.items() if n > non_d1_warn_threshold]
+    if suspects:
+        suspects.sort(key=lambda x: -x[1])
+        print(f"\n=== WARNING: possible misclassified D1 teams ===")
+        for tid, n in suspects:
+            print(f"  team_id {tid}: appeared {n} times")
+    else:
+        print(f"\nNo teams appeared as 'non-D1' more than {non_d1_warn_threshold} times.")
+
+    return all_stints, log, player_names, player_teams
+
+
+def fit_rapm(all_stints, player_names=None, player_teams=None, min_stints_played=10):
+    player_names = player_names or {}
+    player_teams = player_teams or {}
+    all_players = sorted({p for s in all_stints for p in list(s["home_lineup"]) + list(s["away_lineup"])})
+    col_idx = {p: i for i, p in enumerate(all_players)}
+    n_stints = len(all_stints)
+    n_players = len(all_players)
+
+    print(f"Building sparse design matrix: {n_stints} stints x {n_players} players...")
+
+    rows, cols, vals = [], [], []
+    y = np.zeros(n_stints)
+    w = np.zeros(n_stints)
+
+    for i, s in enumerate(all_stints):
+        for p in s["home_lineup"]:
+            rows.append(i); cols.append(col_idx[p]); vals.append(1.0)
+        for p in s["away_lineup"]:
+            rows.append(i); cols.append(col_idx[p]); vals.append(-1.0)
+        y[i] = s["margin_per100"]
+        w[i] = s["poss_est"]
+
+    X = sparse.csr_matrix((vals, (rows, cols)), shape=(n_stints, n_players))
+
+    stint_counts = np.asarray((X != 0).sum(axis=0)).flatten()
+    keep_mask = stint_counts >= min_stints_played
+    X = X[:, keep_mask]
+    kept_players = [p for p, keep in zip(all_players, keep_mask) if keep]
+
+    print(f"Fitting ridge regression on {X.shape[1]} players "
+          f"(dropped {n_players - X.shape[1]} with <{min_stints_played} stints)...")
+
+    model = RidgeCV(alphas=np.logspace(-2, 4, 20))
+    model.fit(X, y, sample_weight=w)
+
+    ratings = sorted(
+        [(pid, player_names.get(pid, pid), player_teams.get(pid, ""), coef, n)
+         for pid, coef, n in zip(kept_players, model.coef_, stint_counts[keep_mask])],
+        key=lambda x: -x[3]
+    )
+    return ratings, model.alpha_
+```
+
+Lastly we just need to run this for the 2025-26 season to get an output for our players. First we wanna start by getting a value for each player and getting their team names. 
+
+```{python}
+# ============================================================
+# RUN EVERYTHING
+# ============================================================
+if os.path.exists(GAME_IDS_FILE):
+    print(f"Found existing {GAME_IDS_FILE}, loading instead of re-fetching.")
+    with open(GAME_IDS_FILE, "r") as f:
+        game_ids = [row[0] for row in csv.reader(f)][1:]
+else:
+    all_ids = set()
+    n_days = (SEASON_END - SEASON_START).days
+    print(f"Scanning {n_days} days of schedule data to build game ID list...")
+    for i in range(n_days + 1):
+        d = SEASON_START + timedelta(days=i)
+        date_str = d.strftime("%Y%m%d")
+        ids = get_game_ids_for_date(date_str)
+        all_ids.update(ids)
+        if i % 20 == 0:
+            print(f"  ...{d} ({i}/{n_days} days), {len(all_ids)} unique games so far")
+        time.sleep(0.2)
+
+    game_ids = sorted(all_ids)
+    with open(GAME_IDS_FILE, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["game_id"])
+        for gid in game_ids:
+            writer.writerow([gid])
+    print(f"Done. {len(game_ids)} unique games found, saved to {GAME_IDS_FILE}")
+
+print(f"{len(game_ids)} games loaded")
+
+for fname in [GAME_LOG_CACHE, STINTS_CACHE, NAMES_CACHE, TEAMS_CACHE]:
+    if os.path.exists(fname):
+        os.remove(fname)
+        print(f"removed {fname}")
+
+all_stints, log, player_names, player_teams = process_season(game_ids)
+
+if not all_stints:
+    raise RuntimeError("No usable stints produced - check log for why.")
+
+ratings, best_alpha = fit_rapm(all_stints, player_names, player_teams)
+print(f"\nBest ridge alpha: {best_alpha}")
+
+```
+
+
+We need to get a team value for each team. We are gonna do this by taking the sum of the rapm value for each player to make a team value. Then we will sum the number of stints for the team across the season by summing the number of stints for each player on the roster. Next, we take the total team RAPM and multiply it by the total number of stints the team had in the season to get their season total of RAPM. Lastly, we will take their season total and put it over their number of stints to get a stints weighted RAPM metric. This allows us to better analyze how each team performs.
+
+```{python}
+def build_team_weighted_rapm(ratings, non_d1_placeholder=NON_D1_PLACEHOLDER):
+    """
+    Aggregates player-level RAPM into a team-level weighted average,
+    weighted by n_stints -- equivalent to:
+        SUMPRODUCT((D=team)*E*F) / SUMIF(D,team,F)
+    where E=rapm, F=n_stints, D=team.
+    """
+    from collections import defaultdict
+
+    numerator = defaultdict(float)   # sum(rapm * n_stints) per team
+    denominator = defaultdict(float) # sum(n_stints) per team
+
+    for pid, name, team, rapm, n_stints in ratings:
+        if team == non_d1_placeholder or not team:
+            continue
+        numerator[team] += rapm * n_stints
+        denominator[team] += n_stints
+
+    team_rows = []
+    for team, denom in denominator.items():
+        if denom == 0:
+            continue  # avoid the same divide-by-zero issue you'd hit in Excel
+        num = numerator[team]
+        weighted_rapm = num / denom
+        team_rows.append((team, weighted_rapm, num, denom))
+
+    # sort best team RAPM first, matching your ratings sort convention
+    team_rows.sort(key=lambda x: -x[1])
+    return team_rows
+
+
+team_ratings = build_team_weighted_rapm(ratings)
+```
+
+To finish the data collection process, I then outputted the csv to my data to my folder. Then I can see where each team lands in the dataset and how they compare.
+```{python}
+OUTPUT_DIR = r"C:\Users\caleb\OneDrive\Documents\School\Grad School\Summer\Python for Data Analytics"
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+team_output_path = os.path.join(OUTPUT_DIR, "rapm_team_weighted.csv")
+with open(team_output_path, "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["team", "weighted_rapm", "numerator_sumproduct", "denominator_sumif"])
+    for team, weighted_rapm, num, denom in team_ratings:
+        writer.writerow([team, round(weighted_rapm, 6), round(num, 3), round(denom, 3)])
+print(f"Team-level weighted RAPM ({len(team_ratings)} teams) saved to {team_output_path}")
+
+print(f"\nTop 15 teams by weighted RAPM:")
+print(f"{'Team':<28}{'Weighted RAPM':>15}{'n_stints_total':>16}")
+for team, weighted_rapm, num, denom in team_ratings[:15]:
+    print(f"{team:<28}{weighted_rapm:>15.3f}{denom:>16.0f}")
+
+output_path = os.path.join(OUTPUT_DIR, "rapm_results.csv")
+
+with open(output_path, "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["athlete_id", "name", "team", "rapm", "n_stints"])
+    for pid, name, team, rapm, n_stints in ratings:
+        writer.writerow([pid, name, team, round(float(rapm), 3), int(n_stints)])
+print(f"Full ranked list ({len(ratings)} players) saved to {output_path}")
+
+print(f"\nTop 25 players by RAPM:")
+print(f"{'Player':<28}{'Team':<24}{'RAPM':>8}{'Stints':>10}")
+for pid, name, team, rapm, n_stints in ratings[:25]:
+    display = name if name != NON_D1_PLACEHOLDER else "(non-D1 opponents, ignore)"
+    print(f"{display:<28}{team:<24}{rapm:>8.2f}{n_stints:>10}")
+
+import subprocess
+subprocess.Popen(['start', 'excel', output_path], shell=True)
+```
