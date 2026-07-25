@@ -464,95 +464,95 @@ print(f"\nBest ridge alpha: {best_alpha}")
     removed player_teams.json
     Found 365 D1 teams from standings, +3 manual overrides = 365 total.
     0 games already processed, 6318 remaining.
-      checkpointed at 50 new games (50 total, 1927 stints so far)
+      checkpointed at 50 new games (50 total, 1909 stints so far)
       checkpointed at 100 new games (100 total, 3680 stints so far)
       checkpointed at 150 new games (150 total, 5503 stints so far)
-      checkpointed at 200 new games (200 total, 7459 stints so far)
+      checkpointed at 200 new games (200 total, 7463 stints so far)
       checkpointed at 250 new games (250 total, 9022 stints so far)
       checkpointed at 300 new games (300 total, 10586 stints so far)
       checkpointed at 350 new games (350 total, 12334 stints so far)
       checkpointed at 400 new games (400 total, 14129 stints so far)
-      checkpointed at 450 new games (450 total, 16105 stints so far)
-      checkpointed at 500 new games (500 total, 18023 stints so far)
+      checkpointed at 450 new games (450 total, 16107 stints so far)
+      checkpointed at 500 new games (500 total, 18031 stints so far)
       checkpointed at 550 new games (550 total, 19974 stints so far)
       checkpointed at 600 new games (600 total, 22001 stints so far)
-      checkpointed at 650 new games (650 total, 23703 stints so far)
-      checkpointed at 700 new games (700 total, 25416 stints so far)
+      checkpointed at 650 new games (650 total, 23706 stints so far)
+      checkpointed at 700 new games (700 total, 25407 stints so far)
       checkpointed at 750 new games (750 total, 26991 stints so far)
-      checkpointed at 800 new games (800 total, 28675 stints so far)
-      checkpointed at 850 new games (850 total, 30621 stints so far)
-      checkpointed at 900 new games (900 total, 32447 stints so far)
+      checkpointed at 800 new games (800 total, 28668 stints so far)
+      checkpointed at 850 new games (850 total, 30627 stints so far)
+      checkpointed at 900 new games (900 total, 32438 stints so far)
       checkpointed at 950 new games (950 total, 34350 stints so far)
       checkpointed at 1000 new games (1000 total, 36420 stints so far)
       checkpointed at 1050 new games (1050 total, 38222 stints so far)
-      checkpointed at 1100 new games (1100 total, 40011 stints so far)
+      checkpointed at 1100 new games (1100 total, 40005 stints so far)
       checkpointed at 1150 new games (1150 total, 41994 stints so far)
-      checkpointed at 1200 new games (1200 total, 43716 stints so far)
+      checkpointed at 1200 new games (1200 total, 43730 stints so far)
       checkpointed at 1250 new games (1250 total, 45400 stints so far)
       checkpointed at 1300 new games (1300 total, 46930 stints so far)
-      checkpointed at 1350 new games (1350 total, 48617 stints so far)
-      checkpointed at 1400 new games (1400 total, 50423 stints so far)
+      checkpointed at 1350 new games (1350 total, 48609 stints so far)
+      checkpointed at 1400 new games (1400 total, 50428 stints so far)
       checkpointed at 1450 new games (1450 total, 51970 stints so far)
-      checkpointed at 1500 new games (1500 total, 53716 stints so far)
-      checkpointed at 1550 new games (1550 total, 55331 stints so far)
-      checkpointed at 1600 new games (1600 total, 57150 stints so far)
-      checkpointed at 1650 new games (1650 total, 58920 stints so far)
-      checkpointed at 1700 new games (1700 total, 60556 stints so far)
+      checkpointed at 1500 new games (1500 total, 53718 stints so far)
+      checkpointed at 1550 new games (1550 total, 55343 stints so far)
+      checkpointed at 1600 new games (1600 total, 57135 stints so far)
+      checkpointed at 1650 new games (1650 total, 58931 stints so far)
+      checkpointed at 1700 new games (1700 total, 60537 stints so far)
       checkpointed at 1750 new games (1750 total, 62183 stints so far)
-      checkpointed at 1800 new games (1800 total, 64067 stints so far)
-      checkpointed at 1850 new games (1850 total, 65888 stints so far)
+      checkpointed at 1800 new games (1800 total, 64065 stints so far)
+      checkpointed at 1850 new games (1850 total, 65890 stints so far)
       checkpointed at 1900 new games (1900 total, 67776 stints so far)
       checkpointed at 1950 new games (1950 total, 69730 stints so far)
-      checkpointed at 2000 new games (2000 total, 71451 stints so far)
+      checkpointed at 2000 new games (2000 total, 71462 stints so far)
       checkpointed at 2050 new games (2050 total, 73221 stints so far)
       checkpointed at 2100 new games (2100 total, 75145 stints so far)
-      checkpointed at 2150 new games (2150 total, 76987 stints so far)
-      checkpointed at 2200 new games (2200 total, 78683 stints so far)
+      checkpointed at 2150 new games (2150 total, 76986 stints so far)
+      checkpointed at 2200 new games (2200 total, 78686 stints so far)
       checkpointed at 2250 new games (2250 total, 80387 stints so far)
       checkpointed at 2300 new games (2300 total, 82174 stints so far)
-      checkpointed at 2350 new games (2350 total, 84026 stints so far)
+      checkpointed at 2350 new games (2350 total, 84033 stints so far)
       checkpointed at 2400 new games (2400 total, 85913 stints so far)
-      checkpointed at 2450 new games (2450 total, 87760 stints so far)
+      checkpointed at 2450 new games (2450 total, 87753 stints so far)
       checkpointed at 2500 new games (2500 total, 89640 stints so far)
-      checkpointed at 2550 new games (2550 total, 91513 stints so far)
-      checkpointed at 2600 new games (2600 total, 93156 stints so far)
+      checkpointed at 2550 new games (2550 total, 91509 stints so far)
+      checkpointed at 2600 new games (2600 total, 93157 stints so far)
       checkpointed at 2650 new games (2650 total, 94745 stints so far)
-      checkpointed at 2700 new games (2700 total, 96514 stints so far)
+      checkpointed at 2700 new games (2700 total, 96525 stints so far)
       checkpointed at 2750 new games (2750 total, 98205 stints so far)
-      checkpointed at 2800 new games (2800 total, 99793 stints so far)
-      checkpointed at 2850 new games (2850 total, 101577 stints so far)
-      checkpointed at 2900 new games (2900 total, 103390 stints so far)
+      checkpointed at 2800 new games (2800 total, 99785 stints so far)
+      checkpointed at 2850 new games (2850 total, 101575 stints so far)
+      checkpointed at 2900 new games (2900 total, 103358 stints so far)
       checkpointed at 2950 new games (2950 total, 105028 stints so far)
-      checkpointed at 3000 new games (3000 total, 106826 stints so far)
+      checkpointed at 3000 new games (3000 total, 106818 stints so far)
       checkpointed at 3050 new games (3050 total, 108660 stints so far)
-      checkpointed at 3100 new games (3100 total, 110439 stints so far)
+      checkpointed at 3100 new games (3100 total, 110462 stints so far)
       checkpointed at 3150 new games (3150 total, 112310 stints so far)
       checkpointed at 3200 new games (3200 total, 114079 stints so far)
       checkpointed at 3250 new games (3250 total, 115851 stints so far)
-      checkpointed at 3300 new games (3300 total, 117701 stints so far)
+      checkpointed at 3300 new games (3300 total, 117707 stints so far)
       checkpointed at 3350 new games (3350 total, 119407 stints so far)
-      checkpointed at 3400 new games (3400 total, 121098 stints so far)
-      checkpointed at 3450 new games (3450 total, 122823 stints so far)
+      checkpointed at 3400 new games (3400 total, 121097 stints so far)
+      checkpointed at 3450 new games (3450 total, 122817 stints so far)
       checkpointed at 3500 new games (3500 total, 124521 stints so far)
       checkpointed at 3550 new games (3550 total, 126348 stints so far)
       checkpointed at 3600 new games (3600 total, 128123 stints so far)
       checkpointed at 3650 new games (3650 total, 129960 stints so far)
-      checkpointed at 3700 new games (3700 total, 132025 stints so far)
-      checkpointed at 3750 new games (3750 total, 133674 stints so far)
+      checkpointed at 3700 new games (3700 total, 132012 stints so far)
+      checkpointed at 3750 new games (3750 total, 133658 stints so far)
       checkpointed at 3800 new games (3800 total, 135479 stints so far)
       checkpointed at 3850 new games (3850 total, 137174 stints so far)
       checkpointed at 3900 new games (3900 total, 138816 stints so far)
-      checkpointed at 3950 new games (3950 total, 140495 stints so far)
+      checkpointed at 3950 new games (3950 total, 140496 stints so far)
       checkpointed at 4000 new games (4000 total, 142136 stints so far)
       checkpointed at 4050 new games (4050 total, 143790 stints so far)
       checkpointed at 4100 new games (4100 total, 145414 stints so far)
-      checkpointed at 4150 new games (4150 total, 147063 stints so far)
+      checkpointed at 4150 new games (4150 total, 147053 stints so far)
       checkpointed at 4200 new games (4200 total, 148825 stints so far)
       checkpointed at 4250 new games (4250 total, 150558 stints so far)
-      checkpointed at 4300 new games (4300 total, 152263 stints so far)
-      checkpointed at 4350 new games (4350 total, 153927 stints so far)
+      checkpointed at 4300 new games (4300 total, 152274 stints so far)
+      checkpointed at 4350 new games (4350 total, 153904 stints so far)
       checkpointed at 4400 new games (4400 total, 155462 stints so far)
-      checkpointed at 4450 new games (4450 total, 157070 stints so far)
+      checkpointed at 4450 new games (4450 total, 157066 stints so far)
       checkpointed at 4500 new games (4500 total, 158814 stints so far)
       checkpointed at 4550 new games (4550 total, 160332 stints so far)
       checkpointed at 4600 new games (4600 total, 161978 stints so far)
@@ -560,33 +560,33 @@ print(f"\nBest ridge alpha: {best_alpha}")
       checkpointed at 4700 new games (4700 total, 165338 stints so far)
       checkpointed at 4750 new games (4750 total, 167130 stints so far)
       checkpointed at 4800 new games (4800 total, 168856 stints so far)
-      checkpointed at 4850 new games (4850 total, 170552 stints so far)
+      checkpointed at 4850 new games (4850 total, 170557 stints so far)
       checkpointed at 4900 new games (4900 total, 172406 stints so far)
       checkpointed at 4950 new games (4950 total, 174142 stints so far)
       checkpointed at 5000 new games (5000 total, 175636 stints so far)
       checkpointed at 5050 new games (5050 total, 177417 stints so far)
-      checkpointed at 5100 new games (5100 total, 179158 stints so far)
-      checkpointed at 5150 new games (5150 total, 180892 stints so far)
-      checkpointed at 5200 new games (5200 total, 182362 stints so far)
+      checkpointed at 5100 new games (5100 total, 179166 stints so far)
+      checkpointed at 5150 new games (5150 total, 180891 stints so far)
+      checkpointed at 5200 new games (5200 total, 182361 stints so far)
       checkpointed at 5250 new games (5250 total, 183881 stints so far)
       checkpointed at 5300 new games (5300 total, 185464 stints so far)
-      checkpointed at 5350 new games (5350 total, 187170 stints so far)
+      checkpointed at 5350 new games (5350 total, 187166 stints so far)
       checkpointed at 5400 new games (5400 total, 188803 stints so far)
       checkpointed at 5450 new games (5450 total, 190589 stints so far)
       checkpointed at 5500 new games (5500 total, 192133 stints so far)
       checkpointed at 5550 new games (5550 total, 193426 stints so far)
-      checkpointed at 5600 new games (5600 total, 194930 stints so far)
-      checkpointed at 5650 new games (5650 total, 196871 stints so far)
+      checkpointed at 5600 new games (5600 total, 194926 stints so far)
+      checkpointed at 5650 new games (5650 total, 196852 stints so far)
       checkpointed at 5700 new games (5700 total, 198448 stints so far)
-      checkpointed at 5750 new games (5750 total, 199958 stints so far)
+      checkpointed at 5750 new games (5750 total, 199966 stints so far)
       checkpointed at 5800 new games (5800 total, 201655 stints so far)
-      checkpointed at 5850 new games (5850 total, 203389 stints so far)
+      checkpointed at 5850 new games (5850 total, 203396 stints so far)
       checkpointed at 5900 new games (5900 total, 204734 stints so far)
       checkpointed at 5950 new games (5950 total, 206429 stints so far)
       checkpointed at 6000 new games (6000 total, 208198 stints so far)
-      checkpointed at 6050 new games (6050 total, 209854 stints so far)
+      checkpointed at 6050 new games (6050 total, 209870 stints so far)
       checkpointed at 6100 new games (6100 total, 211531 stints so far)
-      checkpointed at 6150 new games (6150 total, 213376 stints so far)
+      checkpointed at 6150 new games (6150 total, 213380 stints so far)
       checkpointed at 6200 new games (6200 total, 215043 stints so far)
       checkpointed at 6250 new games (6250 total, 216733 stints so far)
       checkpointed at 6300 new games (6300 total, 218443 stints so far)
@@ -617,8 +617,8 @@ print(f"\nBest ridge alpha: {best_alpha}")
       team_id 128438: appeared 3 times
       team_id 3166: appeared 3 times
       team_id 3167: appeared 3 times
-      team_id 2937: appeared 3 times
       team_id 2903: appeared 3 times
+      team_id 2937: appeared 3 times
       team_id 123362: appeared 3 times
       team_id 3174: appeared 3 times
       team_id 130183: appeared 3 times
@@ -800,18 +800,18 @@ REGIONS_R64 = {
     "South": [
         (1, "Florida"), (16, "Prairie View"),
         (8, "Clemson"), (9, "Iowa"),
-        (5, "Vanderbilt"), (12, "Troy"),
-        (4, "Nebraska"), (13, "Penn St"),
+        (5, "Vanderbilt"), (12, "McNeese"),
+        (4, "Nebraska"), (13, "Troy"),
         (6, "N. Carolina"), (11, "VCU"),
-        (3, "Illinois"), (14, "Texas A&M"),
-        (7, "Saint Mary's"), (10, "McNeese"),
+        (3, "Illinois"), (14, "Penn"),
+        (7, "Saint Mary's"), (10, "Texas A&M"),
         (2, "Houston"), (15, "Idaho"),
     ],
     "West": [
         (1, "Arizona"), (16, "LIU"),
         (8, "Villanova"), (9, "Utah St"),
         (5, "Wisconsin"), (12, "High Point"),
-        (4, "Arkansas"), (13, "Hawai'i"),
+        (4, "Arkansas"), (13, "Hawaii"),
         (6, "BYU"), (11, "Texas"),
         (3, "Gonzaga"), (14, "Kennesaw St"),
         (7, "Miami"), (10, "Missouri"),
@@ -823,8 +823,8 @@ REGIONS_R64 = {
         (5, "Texas Tech"), (12, "Akron"),
         (4, "Alabama"), (13, "Hofstra"),
         (6, "Tennessee"), (11, "Miami (OH)"),
-        (3, "Virginia"), (14, "Santa Clara"),
-        (7, "Kentucky"), (10, "Wright St"),
+        (3, "Virginia"), (14, "Wright St"),
+        (7, "Kentucky"), (10, "Santa Clara"),
         (2, "Iowa St"), (15, "Tennessee St"),
     ],
 }
@@ -839,13 +839,13 @@ FULL_NAMES = {
     "UCLA": "UCLA Bruins", "UCF": "UCF Knights", "UConn": "UConn Huskies", "Furman": "Furman Paladins",
     "Florida": "Florida Gators", "Prairie View": "Prairie View A&M Panthers", "Clemson": "Clemson Tigers",
     "Iowa": "Iowa Hawkeyes", "Vanderbilt": "Vanderbilt Commodores", "Troy": "Troy Trojans",
-    "Nebraska": "Nebraska Cornhuskers", "Penn St": "Penn State Nittany Lions",
+    "Nebraska": "Nebraska Cornhuskers", "Penn": "Pennsylvania Quakers",
     "N. Carolina": "North Carolina Tar Heels", "VCU": "VCU Rams", "Illinois": "Illinois Fighting Illini",
     "Texas A&M": "Texas A&M Aggies", "Saint Mary's": "Saint Mary's Gaels", "McNeese": "McNeese Cowboys",
     "Houston": "Houston Cougars", "Idaho": "Idaho Vandals",
     "Arizona": "Arizona Wildcats", "LIU": "Long Island University Sharks", "Villanova": "Villanova Wildcats",
     "Utah St": "Utah State Aggies", "Wisconsin": "Wisconsin Badgers", "High Point": "High Point Panthers",
-    "Arkansas": "Arkansas Razorbacks", "Hawai'i": "Hawai'i Rainbow Warriors", "BYU": "BYU Cougars",
+    "Arkansas": "Arkansas Razorbacks", "Hawaii": "Hawai'i Rainbow Warriors", "BYU": "BYU Cougars",
     "Texas": "Texas Longhorns", "Gonzaga": "Gonzaga Bulldogs", "Kennesaw St": "Kennesaw State Owls",
     "Miami": "Miami Hurricanes", "Missouri": "Missouri Tigers", "Purdue": "Purdue Boilermakers",
     "Queens": "Queens University Royals",
