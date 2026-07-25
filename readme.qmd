@@ -528,3 +528,5 @@ for pid, name, team, rapm, n_stints in ratings[:25]:
 import subprocess
 subprocess.Popen(['start', 'excel', output_path], shell=True)
 ```
+
+
