@@ -66,8 +66,8 @@ season’s RAPM-based team ratings, the model:
 - **Correctly predicted the national champion.**
 - Got **3 of the 4 Final Four teams** right — its only miss was Duke,
   who lost to eventual champion UConn on a last-second shot.
-- Called several notable upsets correctly, including **\#11 Texas over
-  \#6 BYU** and **\#6 Tennessee over \#3 Virginia**.
+- Called several notable upsets correctly, including **\#3 Illinois over
+  \#2 Houston** and **\#6 Tennessee over \#3 Virginia**.
 - Picked **3 of the 4 \#9 seeds** to win their first-round games, in a
   year where all four \#9 seeds actually won.
 
