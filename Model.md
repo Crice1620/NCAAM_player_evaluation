@@ -1077,14 +1077,10 @@ main()
     Wrote bracket_image.png
 
 The model would’ve gotten the national champion correct. It also
-would’ve gotten 3 of the 4 final four teams with the only miss being
-Duke who lost on a buzzer beater to UConn. The model does seem to pick
-mostly favorites, but we see a couple big upsets it got correct. In the
-west region it would’ve correctly picked \#11 Texas over \#6 BYU.
-Furthermore, with all 4 \#9 seeds winning in the first round, this model
-would’ve selected 3 of those 4 to win. Lastly, in the Midwest region,
-the model correctly would’ve picked \#6 Tennessee over \#3 Virginia in
-the round of 32.
+would’ve gotten 3 of the 4 final four teams, with the only miss being
+Duke, who lost on a buzzer beater to UConn. The model does seem to pick
+mostly favorites. However, this makes sense for a model that doesn't include variability. The next steps for me
+would include adding some variability as to allow for more upsets to be selected.
 
 Overall if we use the scoring method of the ESPN bracket challenge, the
 model would score 1500 points. This would put the bracket in the 99.6
